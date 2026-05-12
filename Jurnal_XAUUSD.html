@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XAUUSD Trading Journal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: '#FFD700',
+                        darkBg: '#121212',
+                        cardBg: '#1E1E1E'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-darkBg text-gray-200 font-sans p-6 min-h-screen">
+
+    <div class="max-w-6xl mx-auto">
+        <div class="flex items-center justify-between mb-8 border-b border-gray-700 pb-4">
+            <h1 class="text-3xl font-bold text-white tracking-wider">
+                <i class="fa-solid fa-chart-line text-gold mr-3"></i>XAUUSD <span class="text-gold">JOURNAL</span>
+            </h1>
+            <div class="text-sm text-gray-400">Trading Performance Tracker</div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-cardBg p-6 rounded-xl border border-gray-700 shadow-lg border-l-4 border-l-blue-500">
+                <h3 class="text-gray-400 text-sm font-semibold uppercase tracking-wider mb-2">Total Trades</h3>
+                <div class="text-3xl font-bold text-white" id="totalTrades">0</div>
+            </div>
+            <div class="bg-cardBg p-6 rounded-xl border border-gray-700 shadow-lg border-l-4 border-l-green-500">
+                <h3 class="text-gray-400 text-sm font-semibold uppercase tracking-wider mb-2">Net Profit/Loss</h3>
+                <div class="text-3xl font-bold" id="netPnL">$0.00</div>
+            </div>
+            <div class="bg-cardBg p-6 rounded-xl border border-gray-700 shadow-lg border-l-4 border-l-gold">
+                <h3 class="text-gray-400 text-sm font-semibold uppercase tracking-wider mb-2">Win Rate</h3>
+                <div class="text-3xl font-bold text-white" id="winRate">0%</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="bg-cardBg p-6 rounded-xl border border-gray-700 shadow-lg lg:col-span-1 h-fit">
+                <h2 class="text-xl font-bold text-white mb-6 border-b border-gray-700 pb-2">Entry Posisi Baru</h2>
+                <form id="tradeForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">Tanggal</label>
+                        <input type="date" id="date" required class="w-full bg-darkBg border border-gray-600 rounded p-2 text-white focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">Tipe Posisi</label>
+                        <select id="type" class="w-full bg-darkBg border border-gray-600 rounded p-2 text-white focus:outline-none focus:border-gold">
+                            <option value="Buy" class="text-green-500">🟢 BUY</option>
+                            <option value="Sell" class="text-red-500">🔴 SELL</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Lot</label>
+                            <input type="number" id="lot" step="0.01" required class="w-full bg-darkBg border border-gray-600 rounded p-2 text-white focus:outline-none focus:border-gold">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Harga Entry</label>
+                            <input type="number" id="entry" step="0.01" required class="w-full bg-darkBg border border-gray-600 rounded p-2 text-white focus:outline-none focus:border-gold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">Hasil Akhir (P/L dalam USD)</label>
+                        <input type="number" id="pnl" step="0.01" required placeholder="Gunakan minus (-) jika Loss" class="w-full bg-darkBg border border-gray-600 rounded p-2 text-white focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">Catatan / Alasan Entry</label>
+                        <textarea id="notes" rows="3" class="w-full bg-darkBg border border-gray-600 rounded p-2 text-white focus:outline-none focus:border-gold" placeholder="Contoh: Rejeksi di area resistance H4..."></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-gold hover:bg-yellow-500 text-black font-bold py-3 px-4 rounded transition duration-200 mt-4">
+                        Simpan Jurnal
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-cardBg p-6 rounded-xl border border-gray-700 shadow-lg lg:col-span-2 overflow-hidden">
+                <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-2">
+                    <h2 class="text-xl font-bold text-white">Riwayat Trading</h2>
+                    <button onclick="clearHistory()" class="text-xs text-red-400 hover:text-red-300"><i class="fa-solid fa-trash mr-1"></i>Hapus Semua Data</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-gray-400 text-sm uppercase tracking-wide border-b border-gray-700 bg-darkBg">
+                                <th class="p-3">Tanggal</th>
+                                <th class="p-3">Posisi</th>
+                                <th class="p-3">Lot</th>
+                                <th class="p-3">Entry</th>
+                                <th class="p-3 text-right">P/L (USD)</th>
+                                <th class="p-3">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tradeBody" class="text-sm">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Inisialisasi data dari Local Storage
+        let trades = JSON.parse(localStorage.getItem('xauusd_trades')) || [];
+
+        const form = document.getElementById('tradeForm');
+        
+        // Set tanggal hari ini sebagai default
+        document.getElementById('date').valueAsDate = new Date();
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const trade = {
+                id: Date.now(),
+                date: document.getElementById('date').value,
+                type: document.getElementById('type').value,
+                lot: parseFloat(document.getElementById('lot').value),
+                entry: parseFloat(document.getElementById('entry').value),
+                pnl: parseFloat(document.getElementById('pnl').value),
+                notes: document.getElementById('notes').value
+            };
+
+            trades.push(trade);
+            saveData();
+            updateUI();
+            form.reset();
+            document.getElementById('date').valueAsDate = new Date(); // reset date to today
+        });
+
+        function deleteTrade(id) {
+            trades = trades.filter(trade => trade.id !== id);
+            saveData();
+            updateUI();
+        }
+
+        function clearHistory() {
+            if(confirm("Anda yakin ingin menghapus semua riwayat trading?")) {
+                trades = [];
+                saveData();
+                updateUI();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('xauusd_trades', JSON.stringify(trades));
+        }
+
+        function updateUI() {
+            const tbody = document.getElementById('tradeBody');
+            tbody.innerHTML = '';
+
+            let totalPnL = 0;
+            let winCount = 0;
+
+            // Sort trades terbaru di atas
+            const sortedTrades = [...trades].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sortedTrades.forEach(trade => {
+                totalPnL += trade.pnl;
+                if (trade.pnl > 0) winCount++;
+
+                const pnlColor = trade.pnl >= 0 ? 'text-green-500' : 'text-red-500';
+                const typeColor = trade.type === 'Buy' ? 'text-green-500 bg-green-500/10' : 'text-red-500 bg-red-500/10';
+
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-gray-800 hover:bg-gray-800 transition duration-150';
+                tr.innerHTML = `
+                    <td class="p-3">${trade.date}</td>
+                    <td class="p-3"><span class="px-2 py-1 rounded text-xs font-bold ${typeColor}">${trade.type}</span></td>
+                    <td class="p-3">${trade.lot}</td>
+                    <td class="p-3">${trade.entry.toFixed(2)}</td>
+                    <td class="p-3 text-right font-bold ${pnlColor}">${trade.pnl >= 0 ? '+' : ''}$${trade.pnl.toFixed(2)}</td>
+                    <td class="p-3 text-center">
+                        <button onclick="deleteTrade(${trade.id})" class="text-gray-500 hover:text-red-500 transition">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Update Dashboard
+            document.getElementById('totalTrades').innerText = trades.length;
+            
+            const pnlEl = document.getElementById('netPnL');
+            pnlEl.innerText = `${totalPnL >= 0 ? '+' : ''}$${totalPnL.toFixed(2)}`;
+            pnlEl.className = `text-3xl font-bold ${totalPnL >= 0 ? 'text-green-500' : 'text-red-500'}`;
+
+            const winRate = trades.length > 0 ? ((winCount / trades.length) * 100).toFixed(1) : 0;
+            document.getElementById('winRate').innerText = `${winRate}%`;
+        }
+
+        // Render awal saat halaman dimuat
+        updateUI();
+    </script>
+</body>
+</html>
